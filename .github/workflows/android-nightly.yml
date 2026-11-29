@@ -1,0 +1,60 @@
+name: Android nightly
+
+# Builds the production flavor on every change to the native app and publishes it as a prerelease.
+# The version line is rewritten first, so the APK carries the nightly name and the build number the
+# app compares against.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "native/**"
+      - "version.yml"
+      - ".github/workflows/android-nightly.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-nightly
+  cancel-in-progress: false
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - id: version
+        name: Read the version and stamp the build
+        run: |
+          set -euo pipefail
+          base=$(sed -n 's/^version: *//p' version.yml | head -n 1 | cut -d+ -f1)
+          if [ -z "$base" ]; then
+            echo "version.yml has no version line" >&2
+            exit 1
+          fi
+          epoch=$(date -u +%s)
+          stamp=$(date -u +%Y%m%d-%H%M%S)
+          echo "version=${base}-nightly-${stamp}+${epoch}" >> "$GITHUB_OUTPUT"
+          echo "tag=nightly-$(date -u +%Y%m%d)-${epoch}" >> "$GITHUB_OUTPUT"
+
+  release:
+    needs: version
+    uses: mliemm/kit/.github/workflows/android-release.yml@v0.22.0
+    with:
+      working_directory: native
+      variant: ProductionRelease
+      pre_build_command: >-
+        printf 'version: %s\n' '${{ needs.version.outputs.version }}' > ../version.yml
+      release_tag: ${{ needs.version.outputs.tag }}
+      release_title: Playtivity nightly ${{ needs.version.outputs.tag }}
+      prerelease: true
+    secrets: inherit
