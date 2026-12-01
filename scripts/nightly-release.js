@@ -186,11 +186,11 @@ class NightlyReleaser {
         // Increment based on type
         switch (incrementType) {
             case 'major':
-                const [major, minor, patch] = newVersionName.split('.');
+                const [major] = newVersionName.split('.');
                 newVersionName = `${parseInt(major) + 1}.0.0`;
                 break;
             case 'minor':
-                const [maj, min, pat] = newVersionName.split('.');
+                const [maj, min] = newVersionName.split('.');
                 newVersionName = `${maj}.${parseInt(min) + 1}.0`;
                 break;
             case 'patch':
@@ -382,7 +382,7 @@ class NightlyReleaser {
                 created: stats.birthtime.toLocaleString(),
                 sizeBytes: stats.size
             };
-        } catch (error) {
+        } catch {
             return { size: 'Unknown', created: 'Unknown', sizeBytes: 0 };
         }
     }
@@ -448,7 +448,7 @@ Download the APK below. Enable "Install from unknown sources" in Android setting
             const releaseUrl = execSync(createCmd, { cwd: this.projectRoot, encoding: 'utf8' }).trim();
             console.log(releaseUrl);
             this.log(`GitHub release published: ${releaseUrl}`, 'success');
-        } catch (e) {
+        } catch {
             this.log('GitHub release creation failed (commit may not be pushed yet)', 'warning');
             console.log(`\nTo publish manually after pushing:`);
             console.log(`  git push`);

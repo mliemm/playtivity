@@ -185,7 +185,7 @@ After installation, authenticate with: gh auth login
             const date = execSync('git log -1 --pretty=%ad --date=iso', { encoding: 'utf8' }).trim();
             
             return { branch, commit, commitShort, commitMessage, author, date };
-        } catch (error) {
+        } catch {
             this.log('Failed to get git info', 'warning');
             return {
                 branch: 'unknown',
@@ -482,7 +482,7 @@ After installation, authenticate with: gh auth login
                     cwd: this.projectRoot,
                 });
                 this.log('Removed previous latest-nightly release', 'clean');
-            } catch (_) {
+            } catch {
                 // Fine if it didn't exist yet.
             }
 
@@ -498,7 +498,7 @@ After installation, authenticate with: gh auth login
         }
     }
 
-    generateReleaseNotes(apkInfo) {
+    generateReleaseNotes() {
         const { version, baseVersion, git, apk, environment } = this.buildInfo;
 
         return `Nightly development build — unstable, not for production use.
@@ -561,7 +561,6 @@ Report issues with build ID: \`${this.buildInfo.buildId}\``;
             skipGitHub = false,
             prerelease = true,
             keepBuilds = 5,
-            clean = false
         } = options;
 
         let versionBackup = null;

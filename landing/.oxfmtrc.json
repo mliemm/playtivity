@@ -1,0 +1,24 @@
+{
+  "useTabs": false,
+  "tabWidth": 2,
+  "printWidth": 100,
+  "singleQuote": true,
+  "jsxSingleQuote": false,
+  "quoteProps": "as-needed",
+  "trailingComma": "all",
+  "semi": true,
+  "arrowParens": "always",
+  "bracketSameLine": false,
+  "bracketSpacing": true,
+  "ignorePatterns": [
+    "package.json",
+    ".github/**",
+    "**/*.yml",
+    "**/*.yaml",
+    "**/*.toml",
+    "**/*.md",
+    "**/*.html",
+    "dist",
+    ".astro"
+  ]
+}
