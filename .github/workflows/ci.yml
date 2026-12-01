@@ -11,8 +11,10 @@ permissions:
 
 jobs:
   check:
-    uses: mliemm/kit/.github/workflows/ci-bun.yml@v0.23.0
+    uses: mliemm/kit/.github/workflows/ci-bun.yml@v0.24.0
     with:
+      oxlint_version: "1.96.0"
+      oxfmt_version: "0.81.0"
       run: |
         bun run lint
         bun run --cwd landing lint
