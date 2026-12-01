@@ -121,7 +121,7 @@ function loadEnv() {
       const m = line.match(/^([^=]+)=(.*)$/);
       if (m && !process.env[m[1]]) process.env[m[1]] = m[2].trim();
     }
-  } catch (_) {}
+  } catch {}
 }
 
 async function main() {
@@ -179,7 +179,7 @@ async function main() {
     try {
       const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
       console.error(`User: ${payload.sub || '(unknown)'}, expires: ${new Date((payload.exp || 0) * 1000).toISOString()}`);
-    } catch (_) {}
+    } catch {}
   } else {
     console.error(`Warning: token has ${parts.length} parts (expected 3 for JWT)`);
   }
@@ -187,7 +187,7 @@ async function main() {
   // Write to .env
   const envPath = path.join(__dirname, '..', '.env');
   let envContent = '';
-  try { envContent = fs.readFileSync(envPath, 'utf8'); } catch (_) {}
+  try { envContent = fs.readFileSync(envPath, 'utf8'); } catch {}
   const newLine = `SPOTIFY_BEARER=${token}`;
   if (envContent.match(/^SPOTIFY_BEARER=.*/m)) {
     envContent = envContent.replace(/^SPOTIFY_BEARER=.*/m, newLine);

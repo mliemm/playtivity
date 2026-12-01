@@ -16,7 +16,7 @@ function loadEnv() {
       const m = line.match(/^([^=]+)=(.*)$/);
       if (m && !process.env[m[1]]) process.env[m[1]] = m[2].trim();
     }
-  } catch (_) {}
+  } catch {}
 }
 
 function str(val) {

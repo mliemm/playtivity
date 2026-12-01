@@ -114,11 +114,11 @@ class APKReleaser {
         // Increment based on type
         switch (incrementType) {
             case 'major':
-                const [major, minor, patch] = newVersionName.split('.');
+                const [major] = newVersionName.split('.');
                 newVersionName = `${parseInt(major) + 1}.0.0`;
                 break;
             case 'minor':
-                const [maj, min, pat] = newVersionName.split('.');
+                const [maj, min] = newVersionName.split('.');
                 newVersionName = `${maj}.${parseInt(min) + 1}.0`;
                 break;
             case 'patch':
@@ -300,7 +300,7 @@ class APKReleaser {
                 created: stats.birthtime.toLocaleString(),
                 sizeBytes: stats.size
             };
-        } catch (error) {
+        } catch {
             return { size: 'Unknown', created: 'Unknown', sizeBytes: 0 };
         }
     }

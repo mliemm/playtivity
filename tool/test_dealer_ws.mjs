@@ -128,7 +128,7 @@ async function tryAllSubscriptions(id) {
 
   for (const { host, path } of candidates) {
     try {
-      const { status, body } = await put(host, path);
+      const { status } = await put(host, path);
       log('REST-SUB', `${status} ← PUT https://${host}${path.split('?')[0]}`);
       if (status === 200 || status === 204) {
         log('REST-SUB', '✅ accepted'); return;
