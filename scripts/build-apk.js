@@ -3,6 +3,7 @@
 const fs = require('fs');
 const path = require('path');
 const NightlyBuilder = require('./nightly.js');
+const { parseVersion: parseVersionLine, bumpVersionName } = require('./builder/version.js');
 
 class APKBuilder {
     constructor() {
@@ -50,20 +51,7 @@ class APKBuilder {
     }
 
     parseVersion(versionLine) {
-        // Extract version like "0.0.1+1" from "version: 0.0.1+1"
-        const match = versionLine.match(/version:\s*(.+)/);
-        if (!match) {
-            throw new Error('Invalid version format in version.yml');
-        }
-
-        const fullVersion = match[1].trim();
-        const [versionName, buildNumber] = fullVersion.split('+');
-        
-        return {
-            versionName: versionName || '0.0.1',
-            buildNumber: parseInt(buildNumber) || 1,
-            fullVersion
-        };
+        return parseVersionLine(versionLine);
     }
 
     incrementVersion(incrementType = 'build') {
@@ -94,26 +82,11 @@ class APKBuilder {
         let newBuildNumber = currentVersion.buildNumber;
 
         // Increment based on type
-        switch (incrementType) {
-            case 'major':
-                const [major] = newVersionName.split('.');
-                newVersionName = `${parseInt(major) + 1}.0.0`;
-                newBuildNumber = 1;
-                break;
-            case 'minor':
-                const [maj, min] = newVersionName.split('.');
-                newVersionName = `${maj}.${parseInt(min) + 1}.0`;
-                newBuildNumber = 1;
-                break;
-            case 'patch':
-                const [ma, mi, pa] = newVersionName.split('.');
-                newVersionName = `${ma}.${mi}.${parseInt(pa) + 1}`;
-                newBuildNumber = 1;
-                break;
-            case 'build':
-            default:
-                newBuildNumber = currentVersion.buildNumber + 1;
-                break;
+        if (['major', 'minor', 'patch'].includes(incrementType)) {
+            newVersionName = bumpVersionName(newVersionName, incrementType);
+            newBuildNumber = 1;
+        } else {
+            newBuildNumber = currentVersion.buildNumber + 1;
         }
 
         const newFullVersion = `${newVersionName}+${newBuildNumber}`;

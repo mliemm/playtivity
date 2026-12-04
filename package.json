@@ -28,9 +28,11 @@
     "help:nightly-promote": "bun scripts/nightly-release.js --help",
     "android": "cd native && ./gradlew :app:assemblePreviewDebug",
     "lint": "oxlint scripts tool",
+    "test": "bun test scripts",
     "check": "cd native && ./gradlew :core:testDebugUnitTest :app:lintPreviewDebug :app:assemblePreviewDebug"
   },
   "devDependencies": {
+    "fast-check": "^4.11.0",
     "oxlint": "^1.96.0"
   },
   "engines": {

@@ -5,6 +5,7 @@ const path = require('path');
 const { execSync } = require('child_process');
 const crypto = require('crypto');
 const NightlyBuilder = require('./nightly.js');
+const { parseVersion: parseVersionLine, bumpVersionName } = require('./builder/version.js');
 
 class APKReleaser {
     constructor() {
@@ -57,19 +58,7 @@ class APKReleaser {
     }
 
     parseVersion(versionLine) {
-        const match = versionLine.match(/version:\s*(.+)/);
-        if (!match) {
-            throw new Error('Invalid version format in version.yml');
-        }
-
-        const fullVersion = match[1].trim();
-        const [versionName, buildNumber] = fullVersion.split('+');
-        
-        return {
-            versionName: versionName || '0.0.1',
-            buildNumber: parseInt(buildNumber) || 1,
-            fullVersion
-        };
+        return parseVersionLine(versionLine);
     }
 
     getCurrentVersion() {
@@ -112,25 +101,8 @@ class APKReleaser {
         let newBuildNumber = 1; // Reset build number for releases
 
         // Increment based on type
-        switch (incrementType) {
-            case 'major':
-                const [major] = newVersionName.split('.');
-                newVersionName = `${parseInt(major) + 1}.0.0`;
-                break;
-            case 'minor':
-                const [maj, min] = newVersionName.split('.');
-                newVersionName = `${maj}.${parseInt(min) + 1}.0`;
-                break;
-            case 'patch':
-                const [ma, mi, pa] = newVersionName.split('.');
-                newVersionName = `${ma}.${mi}.${parseInt(pa) + 1}`;
-                break;
-            case 'none':
-                // Don't increment version, just reset build number
-                newBuildNumber = 1;
-                break;
-            default:
-                throw new Error(`Invalid increment type: ${incrementType}`);
+        if (incrementType !== 'none') {
+            newVersionName = bumpVersionName(newVersionName, incrementType);
         }
 
         const newFullVersion = `${newVersionName}+${newBuildNumber}`;

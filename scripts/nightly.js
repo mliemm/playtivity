@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 const crypto = require('crypto');
+const { parseVersion: parseVersionLine } = require('./builder/version.js');
 
 class NightlyBuilder {
     constructor() {
@@ -94,19 +95,7 @@ After installation, authenticate with: gh auth login
     }
 
     parseVersion(versionLine) {
-        const match = versionLine.match(/version:\s*(.+)/);
-        if (!match) {
-            throw new Error('Invalid version format in version.yml');
-        }
-
-        const fullVersion = match[1].trim();
-        const [versionName, buildNumber] = fullVersion.split('+');
-        
-        return {
-            versionName: versionName || '0.0.1',
-            buildNumber: parseInt(buildNumber) || 1,
-            fullVersion
-        };
+        return parseVersionLine(versionLine);
     }
 
     extractBaseVersion(versionName) {

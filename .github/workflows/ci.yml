@@ -17,5 +17,6 @@ jobs:
       oxfmt_version: "0.81.0"
       run: |
         bun run lint
+        bun run test
         bun run --cwd landing lint
         bun run --cwd landing format:check
