@@ -28,7 +28,7 @@ jobs:
       tag: ${{ steps.version.outputs.tag }}
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
 
@@ -48,7 +48,7 @@ jobs:
 
   release:
     needs: version
-    uses: mliemm/kit/.github/workflows/android-release.yml@v0.27.0
+    uses: mliemm/kit/.github/workflows/android-release.yml@v0.28.0
     with:
       working_directory: native
       variant: ProductionRelease
